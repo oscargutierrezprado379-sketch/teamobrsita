@@ -1,0 +1,62 @@
+from pathlib import Path
+from shutil import copyfile
+from textwrap import dedent
+
+base=Path("/mnt/data")
+imgs=[
+"/mnt/data/DC5B3013-4B7B-4D49-ADBF-99CE89F57ADF.jpeg",
+"/mnt/data/BC15E665-89FB-43B4-8B28-5A74809DF7B9.jpeg",
+"/mnt/data/93D4B6E2-6FAC-4CD8-A67D-AAE0319BBBC8.jpeg",
+"/mnt/data/F105DD44-0A9E-4C5C-B866-6721E634FFA8.jpeg",
+"/mnt/data/FF64A895-2CF9-4B96-BE8E-01E88966A2DB.jpeg",
+"/mnt/data/DDC24241-857B-4C5A-A9B4-D9E23EB2746A.jpeg",
+"/mnt/data/67D156D2-1362-4228-8D74-345779623310.jpeg",
+"/mnt/data/2A1336D3-D679-4CB4-AE9F-398256C8E568.jpeg",
+]
+names=[]
+for i,p in enumerate(imgs,1):
+    dst=base/f"foto{i}.jpeg"
+    copyfile(p,dst)
+    names.append(dst.name)
+gallery="\n".join([f'<img src="{n}" onclick="openImg(this.src)">' for n in names])
+html=dedent(f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para Brisa 💗</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+<style>
+body{{margin:0;font-family:Poppins;background:linear-gradient(135deg,#ffd1e8,#fff5fb);overflow-x:hidden}}
+.hero{{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}}
+h1{{font:64px 'Great Vibes';color:#ff2f87}}button{{padding:15px 35px;border:none;border-radius:30px;background:#ff2f87;color:#fff;font-size:18px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;padding:40px}}
+.grid img{{width:100%;height:320px;object-fit:cover;border-radius:18px;box-shadow:0 8px 20px #0003;transition:.3s}}
+.grid img:hover{{transform:scale(1.03)}}
+.card{{max-width:900px;margin:30px auto;background:#fff;padding:30px;border-radius:24px;box-shadow:0 8px 20px #0002;line-height:1.9}}
+.heart{{position:fixed;top:-30px;pointer-events:none;animation:fall linear forwards}}
+@keyframes fall{{to{{transform:translateY(110vh) rotate(360deg);opacity:0}}}}
+#lb{{display:none;position:fixed;inset:0;background:#000d;justify-content:center;align-items:center}}#lb img{{max-width:90%;max-height:90%;border-radius:20px}}
+</style></head><body>
+<div class="hero"><h1>Te amo Brisa 💗</h1><p>Sos mi todo.</p><button onclick="document.getElementById('g').scrollIntoView({{behavior:'smooth'}})">Abrí mi corazón 💗</button></div>
+<h1 style="text-align:center">Nuestros recuerdos</h1>
+<div id="g" class="grid">{gallery}</div>
+<div class="card"><h2>Para vos 💗</h2><p id="t"></p></div>
+<div id="lb" onclick="this.style.display='none'"><img id="big"></div>
+<script>
+const txt=`Mi amor, Brisa:
+
+Si estás leyendo esto es porque quería regalarte algo diferente. Cada una de estas fotos guarda un recuerdo que llevo conmigo y que me hace sonreír. Gracias por cada abrazo, cada beso, cada risa y cada momento que compartimos.
+
+No soy perfecto, pero todos los días quiero demostrarte con hechos lo importante que sos para mí. Ojalá esta página sea un pequeño rincón al que podás volver cuando querás recordar cuánto te amo.
+
+Sos mi lugar favorito, mi paz y mi persona favorita.
+
+Te amo hoy, mañana y siempre.
+
+Con todo mi corazón,
+Oscar 💗`;
+let i=0;function w(){{if(i<txt.length){{t.innerHTML+=txt[i++];setTimeout(w,28)}}}}w();
+setInterval(()=>{{let h=document.createElement('div');h.className='heart';h.textContent='💗';h.style.left=Math.random()*100+'vw';h.style.fontSize=(18+Math.random()*20)+'px';h.style.animationDuration=(4+Math.random()*4)+'s';document.body.appendChild(h);setTimeout(()=>h.remove(),8000)}},180);
+function openImg(s){{lb.style.display='flex';big.src=s;}}
+</script></body></html>""")
+out=base/"index.html"
+out.write_text(html,encoding="utf-8")
+print(out)
